@@ -11,7 +11,7 @@ permissions:
   contents: read
 concurrency:
   group: factory-bootstrap
-  cancel-in-progress: false
+  cancel-in-progress: true
 env:
   DATABASE_URL: postgres://buffcore:buffcore-dev@localhost:4332/buffcore
   REDIS_URL: redis://localhost:4379
