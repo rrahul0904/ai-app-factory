@@ -1,0 +1,60 @@
+name: Import and verify pinned upstream
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.factory/import-upstream.sh'
+      - '.github/workflows/factory-bootstrap.yml'
+permissions:
+  contents: read
+concurrency:
+  group: factory-bootstrap
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve exact upstream history on independent branch
+        run: bash .factory/import-upstream.sh
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Fetch exact upstream source
+        run: |
+          git init upstream
+          git -C upstream fetch --no-tags https://github.com/BuffApe/BuffApe.git db2c5ec8c0e05d6a2bb717ae0e292c7f72a89af5
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = db2c5ec8c0e05d6a2bb717ae0e292c7f72a89af5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+      - name: Install pinned package manager
+        run: npm install -g pnpm@9.15.4
+      - name: Install dependencies and start real infrastructure
+        working-directory: upstream
+        run: |
+          cp apps/playground/.env.example apps/playground/.env
+          pnpm install --frozen-lockfile
+          pnpm services:up
+          pnpm ape migrate
+          pnpm ape seed
+      - name: Run upstream verification
+        working-directory: upstream
+        run: pnpm verify
+      - name: Report service diagnostics and stop infrastructure
+        if: always()
+        working-directory: upstream
+        run: |
+          docker compose -f infra/docker/compose.yml ps
+          docker compose -f infra/docker/compose.yml logs --tail=100
+          pnpm services:down
