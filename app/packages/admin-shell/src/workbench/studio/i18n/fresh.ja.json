@@ -1,0 +1,11 @@
+{
+  "studio.fresh.turn": "{agent} · 新しい目 · {seconds, plural, other {#秒}}",
+  "studio.fresh.setting.label": "保存の前に新しい目で見る",
+  "studio.fresh.setting.help": "エージェントがブリーフ、計画、ジャーニー、構成を変えたあと、2人目のエージェントがそのステップを読み、直すべき点を挙げます。ターンが1回増えます。今はClaude Codeでのみ動きます。CodexやOpenCodeではありません。",
+  "studio.fresh.setting.saving": "保存中…",
+  "studio.fresh.setting.refused": "設定を保存できませんでした。",
+  "studio.fresh.critique.title": "批評",
+  "studio.fresh.critique.running": "批評を実行中です：新しいエージェントが、自分で描いていないシーンをレビューします。",
+  "studio.fresh.critique.done": "批評の書き込み先：",
+  "studio.fresh.critique.failed": "批評が終わりませんでした。フルスナップショットをもう一度撮ると、再実行されます。"
+}

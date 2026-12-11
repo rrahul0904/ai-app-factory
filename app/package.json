@@ -1,0 +1,65 @@
+{
+  "name": "buffcore",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=24.16.0"
+  },
+  "scripts": {
+    "bootstrap": "pnpm install && pnpm services:up && pnpm ape migrate && pnpm ape seed",
+    "services:up": "docker compose -f infra/docker/compose.yml up -d --wait",
+    "services:down": "docker compose -f infra/docker/compose.yml down",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "biome check . && ape size && node scripts/check-packages.mjs && ape check public && ape check boundaries && ape check skills && ape agents check",
+    "format": "biome format --write .",
+    "test": "turbo run test",
+    "coverage": "turbo run test && ape coverage",
+    "verify": "pnpm typecheck && pnpm build --concurrency=2 && pnpm lint && pnpm test",
+    "verify:template": "node --import tsx scripts/template-tests.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "ape": "ape",
+    "dev": "ape dev",
+    "stop": "ape stop"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@buffcore/cli": "workspace:*",
+    "@types/node": "24.19.2",
+    "@vitest/coverage-v8": "5.0.3",
+    "tsx": "4.23.15",
+    "turbo": "2.11.7",
+    "typescript": "7.0.2",
+    "vitest": "5.0.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.2.3",
+      "react-dom": "19.2.3",
+      "@types/react": "19.2.18",
+      "@types/react-dom": "19.2.7",
+      "@firebase/firestore>@grpc/grpc-js": "1.13.7",
+      "xcode>uuid": "11.1.1",
+      "node-forge@<1.4.3": "1.4.4",
+      "fast-uri@>=3 <3.1.9": "3.1.9",
+      "fast-uri@>=4 <4.2.3": "4.2.4",
+      "hono@<4.13.16": "4.13.22",
+      "@hono/node-server@>=2 <2.1.6": "2.1.11",
+      "glob@>=13 <13.0.7": "13.0.7",
+      "seroval@<1.6.11": "1.6.12",
+      "re2js@<2.8.7": "2.8.8",
+      "qs@<6.16.1": "6.16.2",
+      "body-parser@>=2 <2.4.0": "2.4.0",
+      "ip-address@<10.7.4": "10.7.6",
+      "undici@>=8 <8.12.2": "8.12.4",
+      "cross-spawn@>=7 <7.1.1": "7.1.2",
+      "terser@>=5 <5.51.3": "5.51.4",
+      "websocket-driver@<0.8.3": "0.8.3",
+      "ws@>=7 <7.5.14": "7.5.14",
+      "ws@>=8 <8.23.0": "8.23.1"
+    }
+  }
+}

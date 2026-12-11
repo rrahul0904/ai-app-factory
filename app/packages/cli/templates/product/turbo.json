@@ -1,0 +1,36 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "agentGuidance": false,
+  "globalDependencies": [
+    "buffcore.config.ts",
+    "design/**",
+    "prototype/**",
+    "tsconfig.base.json",
+    "vitest.shared.ts",
+    "turbo.json",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "globalEnv": ["LC_ALL", "LANG"],
+  "globalPassThroughEnv": ["VITEST_MAX_WORKERS"],
+  "tasks": {
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": [],
+      "outputLogs": "errors-only"
+    },
+    "test": {
+      "outputs": ["coverage/coverage-summary.json"],
+      "env": ["APE_*", "DATABASE_URL", "REDIS_URL"],
+      "outputLogs": "errors-only"
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

@@ -1,0 +1,83 @@
+export default {
+  'studio.level.elsewhere': 'Change the development level in {where}.',
+  'studio.level.commit': 'Commit:',
+  'studio.level.title': 'How involved do you want to be?',
+  'studio.level.choices': 'Development level',
+  'studio.level.chip': 'Development level: {level}',
+  'studio.level.yourAgent': 'Your agent',
+  'studio.level.level.auto': 'Autopilot',
+  'studio.level.level.guide': 'You drive',
+  'studio.level.level.review': 'Review',
+  'studio.level.level.lead': 'Lead',
+  'studio.level.line.auto': '{agent} decides and shows you what it chose.',
+  'studio.level.line.review': '{agent} finishes a step, then you approve it.',
+  'studio.level.line.guide': '{agent} proposes, you OK each choice.',
+  'studio.level.line.lead': '{agent} drafts only what you ask for.',
+  'studio.level.more.auto.1': 'It answers its own questions and picks the brand and prototype.',
+  'studio.level.more.auto.2': 'Each step is saved, and finished work goes in once checks pass.',
+  'studio.level.more.auto.3': 'You can change anything it chose.',
+  'studio.level.more.review.1': 'It works through a whole step on its own.',
+  'studio.level.more.review.2': 'Nothing moves on until you approve.',
+  'studio.level.more.guide.1': 'It waits for you at every choice.',
+  'studio.level.more.guide.2': 'Choose for me hands it one choice.',
+  'studio.level.more.lead.1': 'It does nothing until you ask.',
+  'studio.level.more.lead.2': 'You choose and approve every result.',
+  'studio.level.always': 'At every level, a person approves going live, money and named approvals.',
+  'studio.level.committed': 'Saved level',
+  'studio.level.effective': 'In effect now',
+  'studio.level.status.unknown': 'Not confirmed: your saved level couldn’t be read.',
+  'studio.level.status.unsaved': 'Not saved yet.',
+  'studio.level.unknown': 'Reading…',
+  'studio.level.design.unknown':
+    'Reading your development level; the studio checks again in a moment. More autonomy still waits for a successful save.',
+  'studio.level.status.pending': 'Saving…',
+  'studio.level.status.saved': 'Saved',
+  'studio.level.status.partial': 'Saved, with a note in Details.',
+  'studio.level.status.refused': 'Couldn’t save.',
+  'studio.level.still': 'You’re still on {level}.',
+  'studio.level.details': 'Details',
+  'studio.level.why': 'Why it failed:',
+  'studio.level.partialNote': 'Saved, with a note.',
+  'studio.level.unconfirmed':
+    'The studio couldn’t confirm this save. Close this and open it again to see the saved level.',
+  'studio.level.other':
+    '{count, plural, one {# other changed file isn’t part of this save.} other {# other changed files aren’t part of this save.}}',
+  'studio.level.where': 'Your level is kept in plan/agents.md, with your product’s code.',
+  'studio.level.scope': 'Saving it saves that file, with any other change you made in it.',
+  'studio.level.needsSettings': 'Changing the development level requires the settings right.',
+  'studio.level.upgrade': 'More autonomy starts only once it’s saved.',
+  'studio.level.upgradeStays': 'Until then, your saved level stays in effect.',
+  'studio.level.downgrade': 'Less autonomy takes effect at once, even if saving fails.',
+  'studio.level.retry': 'Try again',
+  'studio.level.autoDoor':
+    'Agent may approve before production; named-person rules still need people',
+  'studio.level.agentSeal': 'Autopilot can approve this',
+  'studio.level.youSeal': 'You approve',
+  'studio.level.sealUnknown': 'Reading who approves…',
+  'studio.level.bar.unconfirmed': '{level} · not confirmed',
+  'studio.level.bar.saving': '{level} · saving…',
+  'studio.level.bar.refused': '{level} · last save refused',
+  'studio.level.bar.partial': '{level} · saved with a note',
+  'studio.level.design.auto':
+    'Your agent may choose and approve this step for you. Its choice names the agent and the person it acts for. You can change the choice.',
+  'studio.level.design.guide':
+    'Your agent proposes a choice and waits for a person’s OK. Choose for me delegates this one choice.',
+  'studio.level.design.review':
+    'Your agent completes the step, then waits for a person’s approval.',
+  'studio.level.design.lead':
+    'Your agent drafts only when you ask. A person chooses and approves the result.',
+  'studio.level.named':
+    'A named-person approval rule still needs its named people. A level does not grant their rights or replace their signatures.',
+  'studio.level.people': 'Named-person approvals',
+  'studio.level.only': 'Person only',
+  'studio.level.boundary':
+    'Release, deployment, money and production actions wait for a person with the required rights. A level does not grant permission.',
+  'studio.level.neverAsk.chip': '{level} · Skip permissions',
+  'studio.level.neverAsk.label': 'Skip permission prompts',
+  'studio.level.neverAsk.help':
+    'The agent runs commands and edits files without stopping for your OK. It still asks about your product when only you can decide.',
+  'studio.level.neverAsk.warnTitle':
+    '{agent} won’t stop for your OK before it runs commands or edits files.',
+  'studio.level.neverAsk.warning':
+    'Only the hard limits still stop it: keys and sign-ins, going live, production settings, publishing code and downloads. Use it on a computer you can afford to reset.',
+} as const;
