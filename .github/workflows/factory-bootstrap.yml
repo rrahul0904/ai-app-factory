@@ -1,57 +1,121 @@
-name: Import and verify pinned upstream
+name: Import and verify factory source
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - '.factory/import-upstream.sh'
+      - '.factory/**'
       - '.github/workflows/factory-bootstrap.yml'
+      - 'app/**'
 permissions:
   contents: read
 concurrency:
   group: factory-bootstrap
   cancel-in-progress: false
+env:
+  DATABASE_URL: postgres://buffcore:buffcore-dev@localhost:4332/buffcore
+  REDIS_URL: redis://localhost:4379
+  APE_S3_ENDPOINT: http://localhost:4390
+  APE_S3_ACCESS_KEY: buffcore-dev
+  APE_S3_SECRET_KEY: buffcore-dev-secret
+  APE_AI_MODE: fixture
+  APE_ENV: development
+  APE_AUTH_SECRET: ci-only-auth-secret-0123456789abcdefghij
+  APE_ENCRYPTION_KEY: Y2ktb25seS1lbmNyeXB0aW9uLWtleS0wMTIzNDU2Nzg=
 jobs:
   import:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      source_commit: ${{ steps.snapshot.outputs.source_commit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: main
           fetch-depth: 0
-      - name: Preserve exact upstream history on independent branch
-        run: bash .factory/import-upstream.sh
+      - name: Import initial full source snapshot
+        id: snapshot
+        run: |
+          if ! git cat-file -e HEAD:app 2>/dev/null; then
+            bash .factory/import-upstream.sh --snapshot
+          fi
+          git fetch origin main
+          git cat-file -e origin/main:app/package.json
+          echo "source_commit=$(git rev-parse origin/main)" >> "$GITHUB_OUTPUT"
   verify:
+    needs: import
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    permissions:
-      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [checks, db, packages, cli]
+    name: verify (${{ matrix.lane }})
     steps:
-      - name: Fetch exact upstream source
-        run: |
-          git init upstream
-          git -C upstream fetch --no-tags https://github.com/BuffApe/BuffApe.git db2c5ec8c0e05d6a2bb717ae0e292c7f72a89af5
-          git -C upstream checkout --detach FETCH_HEAD
-          test "$(git -C upstream rev-parse HEAD)" = db2c5ec8c0e05d6a2bb717ae0e292c7f72a89af5
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: '24.16.0'
+          ref: ${{ needs.import.outputs.source_commit }}
+          persist-credentials: false
+      - name: Materialize committed app as isolated Git worktree
+        run: |
+          git clone --no-local --no-checkout . upstream
+          tree="$(git rev-parse HEAD:app)"
+          commit="$(git -C upstream -c user.name=CI -c user.email=ci@example.invalid commit-tree "$tree" -m "Factory verification tree")"
+          git -C upstream checkout --detach "$commit"
+          test "$(git -C upstream rev-parse HEAD^{tree})" = "$tree"
+          echo "Testing committed app tree: $tree"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.20.0'
       - name: Install pinned package manager
         run: npm install -g pnpm@9.15.4
-      - name: Install dependencies and start real infrastructure
+      - name: Install dependencies and start Docker services
         working-directory: upstream
         run: |
           cp apps/playground/.env.example apps/playground/.env
           pnpm install --frozen-lockfile
           pnpm services:up
+          timeout 60 sh -c 'until curl -s -o /dev/null http://localhost:4390; do sleep 1; done'
+      - name: Build and initialize real databases
+        working-directory: upstream
+        run: |
+          pnpm build --concurrency=2
           pnpm ape migrate
           pnpm ape seed
-      - name: Run upstream verification
+      - name: Static and integration checks
+        if: matrix.lane == 'checks'
         working-directory: upstream
-        run: pnpm verify
-      - name: Report service diagnostics and stop infrastructure
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm check:licenses
+          pnpm ape i18n check
+          for package in payments feedback waitlist; do pnpm ape check compatible "packages/$package"; done
+          pnpm ape migrate down --all
+          pnpm ape migrate
+          pnpm ape seed
+          pnpm --filter playground-app build:web
+      - name: Database regression (no retries)
+        if: matrix.lane == 'db'
+        working-directory: upstream
+        run: |
+          node -e 'new URL(process.env.DATABASE_URL)'
+          pnpm --filter @buffcore/db test
+      - name: Install Chromium for actual browser tests
+        if: matrix.lane == 'packages' || matrix.lane == 'cli'
+        working-directory: upstream
+        run: pnpm --filter @buffcore/cli exec playwright-core install --with-deps chromium-headless-shell
+      - name: Package tests (upstream retry policy)
+        if: matrix.lane == 'packages'
+        working-directory: upstream
+        run: pnpm turbo run test --filter='!@buffcore/cli' --concurrency=2 -- --retry=2
+      - name: CLI tests (upstream retry policy)
+        if: matrix.lane == 'cli'
+        working-directory: upstream
+        run: pnpm turbo run test --filter=@buffcore/cli --concurrency=2 -- --retry=2
+      - name: Report diagnostics and stop services
         if: always()
         working-directory: upstream
         run: |
